@@ -9,8 +9,8 @@ Publishing is automatic once a version tag is pushed: the GitHub Action in
 CurseForge for **WoW Forever** (the client on the TOC's `## Interface:` line) and creates a GitHub release.
 
 - Repository: https://github.com/MiauwWare/QuestItemClick
-- CurseForge project id: **not set yet** (`## X-Curse-Project-ID` in `QuestItemClick.toc`): until it is, a
-  version tag fails and publishes nothing. See [One-time setup](#one-time-setup).
+- CurseForge project id: **1906262** (`## X-Curse-Project-ID` in `QuestItemClick.toc`).
+  A version tag uploads there.
 
 > **AI assistants:** pushing a tag publishes to every player (a beta tag: to every tester). Never create or push a release tag, and never
 > push to `main`, without the user's explicit go-ahead for that specific version. Prepare everything (steps
@@ -219,10 +219,10 @@ the `## Interface:` line, test, and release a patch version.
 
 ## One-time setup
 
-1. [ ] Create the CurseForge project (World of Warcraft → Addons). Everything to fill in is in
+1. [x] Create the CurseForge project (done: 1906262; World of Warcraft → Addons). Everything to fill in is in
    [docs/CURSEFORGE.md](docs/CURSEFORGE.md). Put its id in `QuestItemClick.toc`: `## X-Curse-Project-ID: <id>`, and in
    this file and AGENTS.md.
-2. [ ] In the GitHub repository: Settings → Secrets and variables → Actions → new secret `CF_API_KEY` with a CurseForge API
+2. [x] In the GitHub repository: Settings → Secrets and variables → Actions → new secret `CF_API_KEY` with a CurseForge API
    token (or `gh secret set CF_API_KEY -R MiauwWare/QuestItemClick` and paste it). The token the other Miauwware addons
    use works too; new ones: https://legacy.curseforge.com/account/api-tokens
 3. `.pkgmeta` controls the zip: files in its `ignore` list (developer docs, `docs/`, `tools/`, `art/`, `.github/`) are not shipped.

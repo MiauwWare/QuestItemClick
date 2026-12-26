@@ -6,6 +6,7 @@
 ## IconTexture: Interface\AddOns\QuestItemClick\media\logo
 ## X-Category: Quests & Leveling
 ## SavedVariables: QuestItemClickDB
+## X-Curse-Project-ID: 1906262
 
 Compat.lua
 Core.lua

@@ -5,8 +5,8 @@ client, so it has the modern APIs. No external libraries; plain Lua + Blizzard A
 patterns): BagPlanner, BetterTransmog, SpellMuter, AudioSync. When in doubt, do it the way BagPlanner does.
 
 Author / credit: **Miauwware**. "Made with love by Miauwware" must stay in the TOC (`## Author`, `## Notes`), `/qic help`
-and the README. Repository: https://github.com/MiauwWare/QuestItemClick. CurseForge project id: **not set yet**
-(`## X-Curse-Project-ID` in the TOC); once it is, a pushed version tag uploads there.
+and the README. Repository: https://github.com/MiauwWare/QuestItemClick. CurseForge project id **1906262**
+(`## X-Curse-Project-ID` in the TOC): a pushed version tag uploads there.
 
 The name: QuestClick was the working title. QuestClicks (quest item bar) and QuestClickTarget already exist on CurseForge.
 
