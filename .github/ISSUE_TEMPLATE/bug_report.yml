@@ -1,0 +1,79 @@
+name: Bug report
+description: Something in QuestItemClick doesn't work as it should.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug! The more detail you give, the faster it can be fixed.
+        Please check the [open issues](https://github.com/MiauwWare/QuestItemClick/issues) first, in case it's already been reported.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the problem. What did you see?
+      placeholder: "Example: I right-clicked the quest mob, but my character attacked it instead of using the item."
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+      placeholder: "Example: The quest item is used on the mob."
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: How can the bug be triggered? Number the steps.
+      placeholder: |
+        1. Pick up the quest ...
+        2. Right-click the mob ...
+        3. ...
+    validations:
+      required: true
+
+  - type: input
+    id: quest
+    attributes:
+      label: Quest, item and mob
+      description: The names of the quest, its item and the mob you clicked.
+    validations:
+      required: true
+
+  - type: textarea
+    id: check
+    attributes:
+      label: What does /qic say?
+      description: Point at the mob, type `/qic`, and copy (or take a screenshot of) the chat lines.
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: QuestItemClick version
+      description: Shown in the CurseForge app, or in game via `/qic changelog` (bottom left, "Installed").
+      placeholder: "v1.0.0"
+    validations:
+      required: true
+
+  - type: textarea
+    id: lua-error
+    attributes:
+      label: Lua error (if any)
+      description: |
+        Turn on errors with `/console scriptErrors 1`, `/reload`, and reproduce the bug. Copy the whole error here.
+        With BugSack/BugGrabber installed you can copy the error from there.
+      render: text
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Other quest or mouse addons you use, whether you were in combat, how often it happens, etc.

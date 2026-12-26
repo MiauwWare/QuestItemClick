@@ -1,0 +1,19 @@
+# QuestItemClick
+
+## Unreleased
+
+**First version.** Right-click a quest mob to use your quest item on it, on WoW Forever.
+
+### New
+
+- **Right-click a quest mob to use your quest item.** No macro, no targeting and no item bar needed.
+  - Point at the mob and right-click: the item is used on it.
+  - Works out of combat. The game doesn't let addons change what a click does during a fight.
+- **The right item by itself.** The addon looks up which quest needs the mob, and uses that quest's item.
+  - Other mobs, players, corpses with loot and items on cooldown get a normal right-click.
+  - If the game answers "Invalid target", that mob gets normal clicks again.
+- **The camera still turns.** Hold or drag the right mouse button on a quest mob to look around, as always.
+- **Attack or talk instead.** Hold Shift, Ctrl or Alt for a normal right-click.
+- **See what a click will do.** Type `/qic` while pointing at a mob.
+  - It shows which item a right-click uses, and why.
+  - `/qic off` turns the addon off, `/qic help` lists every command.

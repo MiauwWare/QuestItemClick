@@ -1,0 +1,15 @@
+## Interface: 16001
+## Title: QuestItemClick
+## Notes: Right-click a quest mob to use the matching quest item on it. No macros, no targeting, no item bar. Made with love by Miauwware.
+## Author: Miauwware
+## Version: @project-version@
+## IconTexture: Interface\AddOns\QuestItemClick\media\logo
+## X-Category: Quests & Leveling
+## SavedVariables: QuestItemClickDB
+
+Compat.lua
+Core.lua
+Items.lua
+Click.lua
+ChangelogData.lua
+Changelog.lua
