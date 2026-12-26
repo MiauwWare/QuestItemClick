@@ -1,6 +1,6 @@
 # QuestItemClick
 
-## Unreleased
+## v1.0.0 (2026-12-26)
 
 **First version.** Right-click a quest mob to use your quest item on it, on WoW Forever.
 

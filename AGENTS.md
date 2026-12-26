@@ -22,7 +22,7 @@ The name: QuestClick was the working title. QuestClicks (quest item bar) and Que
 
 The game has this built in: the CVar `interactQuestItems` ("Enable Quest Item use as an interaction", default 1, on both
 clients). It is assumed to do nothing for Forever's old quests because they lack the data; `/qic` prints "game match" per
-item, which tells. **Not verified in game yet.**
+item, which tells. The addon itself works in game (user, 2026-12-26); whether the game matches items by itself there is still unknown.
 
 ## How the item is found (`Items.lua`, `ns.FindItem(unit)`)
 

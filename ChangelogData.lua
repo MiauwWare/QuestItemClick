@@ -6,7 +6,7 @@ local _, ns = ...
 -- Newest first. Items: name (may be missing), line (its one sentence), more (details), icon, picture.
 function ns.GetChangelogData()
 	return {
-		{ version = "Unreleased", date = nil,
+		{ version = "v1.0.0", date = "2026-12-26",
 			text = { "|cffffd100First version.|r Right-click a quest mob to use your quest item on it, on WoW Forever." },
 			sections = {
 				{ title = "New", items = {
