@@ -1,5 +1,6 @@
 -- QuestItemClick: Core
--- Saved settings, event bus, chat output and slash commands. The feature itself is in Items.lua and Click.lua.
+-- Saved settings, event bus, chat output and slash commands. The feature itself is in Items.lua, Click.lua and
+-- Cursor.lua.
 
 local ADDON, ns = ...
 
@@ -7,6 +8,7 @@ ns.CREDIT = "Made with love by Miauwware"
 
 ns.DEFAULTS = {
     enabled = true,
+    cursorIcon = true,    -- show the item's icon at the cursor while a right-click would use it
     showWhatsNew = true,  -- open the What's new window once after an update (off: a chat line)
     changelogWindow = {}, -- What's new window: point, relPoint, x, y, tall (height, once resized)
     -- lastSeenVersion (no default): the addon version the player last logged in with
@@ -58,6 +60,7 @@ local function OnOff(v) return v and "|cff00ff00on|r" or "|cffff4040off|r" end
 local HELP = {
     "|cffffd100/qic|r while pointing at a mob: which quest item a right-click uses, and why",
     "|cffffd100/qic on|r or |cffffd100/qic off|r: turn the addon on or off",
+    "|cffffd100/qic icon|r: show the item's icon at the cursor, on or off",
     "|cffffd100/qic changelog|r: what's new",
     "|cffffd100/qic whatsnew|r: open What's new after an update, on or off",
     "Shift, Ctrl or Alt + right-click is always a normal right-click.",
@@ -95,6 +98,9 @@ function ns.RunCommand(msg)
     elseif cmd == "on" or cmd == "off" then
         db.enabled = cmd == "on"
         ns.Print("Right-click to use quest items " .. OnOff(db.enabled) .. ".")
+    elseif cmd == "icon" then
+        db.cursorIcon = not db.cursorIcon
+        ns.Print("Show the item's icon at the cursor " .. OnOff(db.cursorIcon) .. ".")
     elseif cmd == "changelog" then
         ns.ToggleChangelog()
     elseif cmd == "whatsnew" then

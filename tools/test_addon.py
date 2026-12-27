@@ -11,7 +11,7 @@ from pathlib import Path
 from lupa import lua51
 
 ROOT = Path(__file__).resolve().parent.parent
-FILES = ['Compat.lua', 'Core.lua', 'Items.lua', 'Click.lua', 'ChangelogData.lua', 'Changelog.lua']
+FILES = ['Compat.lua', 'Core.lua', 'Items.lua', 'Click.lua', 'Cursor.lua', 'ChangelogData.lua', 'Changelog.lua']
 SRC={f: (ROOT/f).read_text(encoding='utf8') for f in FILES}
 MOCK=r'''
 W={now=100,combat=false,x=0,y=0,rmb=false,look=false,mod=false,used={},normal=0,out={},frames={},bound=nil,
@@ -22,11 +22,12 @@ DEFAULT_CHAT_FRAME={AddMessage=function(_,s) W.out[#W.out+1]=s end}
 GetBuildInfo=function() return '','','',16001 end CopyTable=function() return {} end C_Timer={After=function() end}
 C_AddOns={GetAddOnMetadata=function() return '@project-version@' end}
 Enum={TooltipDataLineType={QuestObjective=8,QuestTitle=17,QuestPlayer=18},ItemClass={Questitem=12}}
-NUM_BAG_SLOTS=4 SPELL_FAILED_BAD_TARGETS="Invalid target" SlashCmdList={} UIParent={}
+NUM_BAG_SLOTS=4 SPELL_FAILED_BAD_TARGETS="Invalid target" SlashCmdList={} WorldFrame={}
+UIParent={GetEffectiveScale=function() return .5 end} GetMouseFoci=function() return {W.focus or WorldFrame} end
 GetTime=function() return W.now end
 InCombatLockdown=function() return W.combat end
 IsModifierKeyDown=function() return W.mod end
-IsMouseButtonDown=function(b) return b=="RightButton" and W.rmb end
+IsMouseButtonDown=function(b) return (b==nil or b=="RightButton") and W.rmb end
 IsMouselooking=function() return W.look end
 MouselookStart=function() W.look=true end  MouselookStop=function() W.look=false end
 SpellIsTargeting=function() return false end GetCursorInfo=function() end
@@ -41,7 +42,7 @@ C_QuestLog={GetNumQuestLogEntries=function() return #W.quests end,GetInfo=functi
  IsComplete=function(id) for _,q in ipairs(W.quests) do if q.id==id then return q.done end end end}
 GetQuestLogSpecialItemInfo=function(i) return W.quests[i].item end
 C_Item={GetItemInfoInstant=function(id) return id,1,1,1,1,W.class and W.class[id] or 12 end,GetItemSpell=function(id) return not(W.nospell and W.nospell[id]) and "s" or nil end,
- IsEquippableItem=function() return false end,IsItemInRange=function(id) return W.range[id] end,GetItemNameByID=function(id) return "Item"..id end}
+ IsEquippableItem=function() return false end,IsItemInRange=function(id) return W.range[id] end,GetItemIconByID=function(id) W.lookups=(W.lookups or 0)+1 return "icon"..id end,GetItemNameByID=function(id) return "Item"..id end}
 C_Container={GetContainerNumSlots=function(b) return b==0 and #W.bags or 0 end,GetContainerItemID=function(b,s) return W.bags[s] end,
  GetContainerItemCooldown=function(b,s) return W.cd[W.bags[s]] or 0,W.cd[W.bags[s]] and 30 or 0 end}
 ItemLocation={CreateFromBagAndSlot=function(_,b,s) return {slot=s} end}
@@ -50,11 +51,16 @@ C_TooltipInfo={GetUnit=function() return {lines=W.unit.lines or {}} end}
 local function protect() if W.combat then error("PROTECTED ACTION IN COMBAT",3) end end
 CreateFrame=function(_,name,_,tpl)
  local f={a={},ev={},s={},shown=true} W.frames[#W.frames+1]=f
- for _,m in ipairs{"SetSize","SetPoint","SetAlpha","EnableMouse","RegisterForClicks"} do f[m]=function() end end
+ for _,m in ipairs{"SetSize","SetAlpha","EnableMouse","RegisterForClicks","SetFrameStrata","ClearAllPoints","SetAllPoints","SetColorTexture","SetTexCoord"} do f[m]=function() end end
  function f:SetAttribute(k,v) protect() self.a[k]=v end function f:GetAttribute(k) return self.a[k] end
  function f:SetScript(k,v) self.s[k]=v end function f:Show() self.shown=true end function f:Hide() self.shown=false end
  function f:RegisterEvent(e) self.ev[e]=true end function f:UnregisterAllEvents() self.ev={} end
+ function f:SetPoint(...) self.point={...} end function f:SetTexture(t) W.iconFrame,W.icon=self.parent,t end
+ function f:CreateTexture() local t=CreateFrame() W.frames[#W.frames]=nil t.parent=self return t end
  if name then _G[name]=f end return f end
+function hover() fire("UPDATE_MOUSEOVER_UNIT") tick() end
+function leave() W.unit=nil tick() tick(.4) tick() end
+function icon() return W.iconFrame and W.iconFrame.shown and W.icon or nil end
 W.busy=function() for _,f in ipairs(W.frames) do if f.s.OnUpdate and f.shown then return true end end end
 SetOverrideBindingClick=function(o,p,k,n) protect() W.bound=n end
 ClearOverrideBindings=function() protect() W.bound=nil end
@@ -111,15 +117,34 @@ case('other error keeps working',Q+'qclick() fire("UI_ERROR_MESSAGE",1,"Out of r
 case('works again next click',Q+'qclick() qclick()','#W.used==2')
 case('turned off -> normal',Q+'SlashCmdList.QUESTITEMCLICK("off") qclick()',N)
 case('/qic explains',Q+'SlashCmdList.QUESTITEMCLICK("")','#W.out==4 and W.out[1]:find("right%-click uses Item50")~=nil')
-case('/qic help','SlashCmdList.QUESTITEMCLICK("help")','#W.out==6')
+case('/qic help','SlashCmdList.QUESTITEMCLICK("help")','#W.out==7')
 case('whole changelog loads','data=NS.GetChangelogData()','#data>0')
+H=Q+'hover() a=icon() '
+case('icon on quest mob, at the cursor',Q+'W.x=100 W.y=50 hover() a=icon() p=W.iconFrame.point leave()','a=="icon50" and p[4]==218 and p[5]==86 and not icon()')
+case('icon follows the cursor',H+'W.x=30 tick() b=W.iconFrame.point[4] leave()','b==78')
+case('no icon on unrelated mob, and it stops',Q+'W.unit.lines={} hover()','not icon() and not W.busy()')
+case('no icon on player',Q+'W.unit.player=true hover()','not icon()')
+case('no icon on lootable corpse',Q+'W.loot=true hover()','not icon()')
+case('no icon in combat, back after',Q+'W.combat=true hover() a=icon() W.combat=false tick() b=icon() leave()','not a and b=="icon50"')
+case('no icon with a modifier, back after',H+'W.mod=true tick() b=icon() W.mod=false tick() c=icon() leave()','a and not b and c')
+case('no icon on a unit frame',Q+'W.focus={} hover() a=icon() W.focus=nil tick() b=icon() leave()','not a and b')
+case('no icon on cooldown, back after',Q+'W.cd[50]=99 hover() a=icon() W.cd[50]=nil tick(.3) b=icon() leave()','not a and b')
+case('icon goes when the objective is done',H+'W.unit.lines=lines(1,true) tick(.3) b=icon()','a and not b')
+case('icon changes with the mob','W.bags={49,50} W.quests={{id=2,item=49},{id=1,item=50}} W.range={[49]=true,[50]=true} W.unit={npc="9",lines=lines(1)} hover() a=icon() W.unit={npc="8",lines=lines(2)} hover() b=icon() leave()','a=="icon50" and b=="icon49"')
+case('icon back after a camera turn',H+'press() W.x=10 tick() tick(1) b=icon() release() tick() c=icon() leave()','a and not b and c and #W.used==0')
+case('icon and click together',H+'qclick() leave()','a and '+U)
+case('/qic icon off: no icon, click still works',H+'SlashCmdList.QUESTITEMCLICK("icon") tick() b=icon() hover() c=icon() qclick()','a and not b and not c and '+U)
+case('/qic off: no icon',H+'SlashCmdList.QUESTITEMCLICK("off") tick() b=icon()','a and not b')
+case('item looked up at most 5 times a second',Q+'hover() for i=1,100 do tick(.01) end n=W.lookups leave()','n<=7')
 print('--- broken copies, each must FAIL:')
 real = fails
 def broken(name, file, old, new, setup, check):
     assert old in SRC[file], old
     return case(name, setup, check, {**SRC, file: SRC[file].replace(old, new)})
 passed = [broken('guid check removed', 'Click.lua', 'UnitGUID("mouseover") ~= armedGUID', 'false', Q+'press() W.unit.spawn="B" release()', '#W.used==0'),
-          broken('combat check removed', 'Click.lua', 'armedGUID or InCombatLockdown() or', 'armedGUID or', Q+'W.combat=true qclick()', N)]
+          broken('combat check removed', 'Click.lua', 'not ns.db.enabled or InCombatLockdown() or', 'not ns.db.enabled or', Q+'W.combat=true qclick()', N),
+          broken('unit frame check removed', 'Cursor.lua', 'or not IsOverWorld()', '', Q+'W.focus={} hover() a=icon() leave()', 'not a'),
+          broken('leaving the mob not noticed', 'Cursor.lua', 'if now - goneAt > GONE_GRACE then Stop() end', '', H+'leave()', 'a')]
 ok = not real and not any(passed)
 print('RESULT', 'all as expected' if ok else 'PROBLEMS')
 sys.exit(0 if ok else 1)

@@ -1,5 +1,13 @@
 # QuestItemClick
 
+## Unreleased
+
+### New
+
+- **See the item at your cursor.** Point at a quest mob and the quest item's icon shows next to the cursor.
+  - It only shows when a right-click would use the item, so not in combat, on cooldown, or with Shift, Ctrl or Alt held.
+  - Where: on by default, `/qic icon` turns it off or on.
+
 ## v1.0.0 (2026-12-26)
 
 **First version.** Right-click a quest mob to use your quest item on it, on WoW Forever.

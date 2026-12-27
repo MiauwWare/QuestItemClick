@@ -12,5 +12,6 @@ Compat.lua
 Core.lua
 Items.lua
 Click.lua
+Cursor.lua
 ChangelogData.lua
 Changelog.lua

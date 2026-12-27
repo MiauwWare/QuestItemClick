@@ -3,6 +3,7 @@
 How everything works in the current version. For what changed when, see [What's new](../CHANGELOG.md).
 
 - [Clicking](#clicking)
+- [The icon at the cursor](#the-icon-at-the-cursor)
 - [Which item it uses](#which-item-it-uses)
 - [If it doesn't work](#if-it-doesnt-work)
 - [Commands](#commands)
@@ -22,6 +23,14 @@ If the mob is too far away, you get "Out of range" and your character doesn't at
 first, use the item from your bags, a macro or an item bar.
 
 It is for mobs and NPCs, not for objects on the ground, and it doesn't change the interact key.
+
+## The icon at the cursor
+
+Point at a mob, and if a right-click would use a quest item on it, that item's icon shows next to the cursor. No icon
+means a normal right-click: in combat, while the item is on cooldown, or with Shift, Ctrl or Alt held. It also shows when
+the mob is still too far away.
+
+`/qic icon` turns the icon off or on. The right-click works either way.
 
 ## Which item it uses
 
@@ -43,6 +52,7 @@ Point at the mob and type `/qic`. It shows which item a right-click uses, or why
 |---|---|
 | `/qic` | While pointing at a mob: which item a right-click uses, and why |
 | `/qic on`, `/qic off` | Turn the addon on or off |
+| `/qic icon` | Show the item's icon at the cursor, on or off |
 | `/qic changelog` | What's new |
 | `/qic whatsnew` | Open What's new after an update, on or off |
 | `/qic help` | Every command |

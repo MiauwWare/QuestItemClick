@@ -1,5 +1,6 @@
 -- QuestItemClick: Items
--- Which quest item in the bags belongs to a mob. Runs only on a right-click on a mob, or for /qic.
+-- Which quest item in the bags belongs to a mob. Runs only while pointing at a mob (Cursor.lua), on a
+-- right-click on one, or for /qic.
 -- See AGENTS.md > How the item is found.
 
 local _, ns = ...
@@ -81,7 +82,7 @@ local function OnCooldown(item)
     return start and start > 0 and duration > 1.5 -- shorter is only the global cooldown
 end
 
--- Returns the item to use on the unit and why, or nil and why not.
+-- Returns the item to use on the unit and why, or nil, why not, and true if it only has to come off cooldown.
 function ns.FindItem(unit)
     local byQuest, isSpecial = GetSpecialItems()
     local items = GetBagItems(isSpecial)
@@ -89,13 +90,14 @@ function ns.FindItem(unit)
 
     local npcID = GetNpcID(unit)
     local why = "none of your quest items match this mob"
+    local waiting = false
 
     local function Usable(item)
         if rejected[npcID .. ":" .. item.id] then
             why = "the game refused the item on this mob earlier"
             return false
         elseif OnCooldown(item) then
-            why = "the item is on cooldown"
+            why, waiting = "the item is on cooldown", true
             return false
         end
         return true
@@ -114,7 +116,7 @@ function ns.FindItem(unit)
     -- IsItemInRange is nil when the item can't be used on the unit at all; too far away still counts, so the click
     -- gives "Out of range" and doesn't start a fight.
     local quests = GetUnitQuests(unit)
-    if not next(quests) then return nil, why end
+    if not next(quests) then return nil, why, waiting end
     local function CanTarget(item)
         return C_Item.IsItemInRange(item.id, unit) ~= nil
     end
@@ -143,7 +145,7 @@ function ns.FindItem(unit)
             return only, "it's the only quest item that fits this quest mob"
         end
     end
-    return nil, why
+    return nil, why, waiting
 end
 
 -- The name under which Reject remembers this item on this mob.

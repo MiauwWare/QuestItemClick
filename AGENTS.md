@@ -1,12 +1,14 @@
 # QuestItemClick — project spec for AI assistants
 
-World of Warcraft addon for **Forever** only (`## Interface: 16001`). Forever is Classic-era game rules on the **modern**
-client, so it has the modern APIs. No external libraries; plain Lua + Blizzard API. Sister addons (same author, same
-patterns): BagPlanner, BetterTransmog, SpellMuter, AudioSync. When in doubt, do it the way BagPlanner does.
+World of Warcraft addon for **WoW Forever** only: Retail does this by itself.
 
-Author / credit: **Miauwware**. "Made with love by Miauwware" must stay in the TOC (`## Author`, `## Notes`), `/qic help`
-and the README. Repository: https://github.com/MiauwWare/QuestItemClick. CurseForge project id **1906262**
-(`## X-Curse-Project-ID` in the TOC): a pushed version tag uploads there.
+What holds for all of Miauwware's addons (code rules, text, testing, which skill to use) is in the `AGENTS.md` of the
+AddOns folder. This file has only what is specific to QuestItemClick.
+
+Repository: https://github.com/MiauwWare/QuestItemClick. CurseForge project **1906262**.
+
+**Never tag or push a release, and never push to `main`, without the user's explicit go-ahead for that version** (a beta
+too). The steps are in the `wow-addon-release` skill, what is special here in [RELEASING.md](RELEASING.md).
 
 The name: QuestClick was the working title. QuestClicks (quest item bar) and QuestClickTarget already exist on CurseForge.
 
@@ -16,7 +18,10 @@ The name: QuestClick was the working title. QuestClicks (quest item bar) and Que
 2. Every other right-click stays the game's own: other mobs, players, corpses with loot, items on cooldown, and with
    Shift, Ctrl or Alt held. Holding or dragging still turns the camera.
 3. Simple: no settings page, no minimap button, no window except What's new. Slash commands only.
-4. As lightweight as possible: nothing runs until the right mouse button goes down.
+4. The item's **icon shows at the cursor** while pointing at a mob a right-click would use it on, and only then
+   (`/qic icon`, default on).
+5. As lightweight as possible: nothing runs until the mouse is over a mob or the right button goes down, and per-frame work
+   stops as soon as the mob turns out not to matter.
 
 ## Why it exists
 
@@ -46,58 +51,32 @@ item, which tells. The addon itself works in game (user, 2026-12-26); whether th
 - The `watcher` OnUpdate runs only while a click is ours, and cleans up when the release never arrives (click on a UI frame,
   combat).
 
+## How the icon works (`Cursor.lua`)
+
+- `SetCursor` has no effect while the mouse is over the game world, so the real cursor can't change: a small frame follows it.
+- `ns.KeepsNormalClick` and `ns.FindMouseoverItem` (Click.lua) decide for both the click and the icon. Keep it that way: the
+  icon must never show when the click would be a normal one.
+- `UPDATE_MOUSEOVER_UNIT` starts it. It doesn't fire when the mouse leaves the mob, and holding a mouse button drops the
+  mouseover for a moment, so an OnUpdate watches for both. It looks up the item 5 times a second at most.
+
 ## Files
 
 | File | Responsibility |
 |---|---|
-| `QuestItemClick.toc` | Metadata, SavedVariables, client, load order (Compat → Core → Items → Click → ChangelogData → Changelog). |
+| `QuestItemClick.toc` | Metadata, SavedVariables, client, load order (Compat → Core → Items → Click → Cursor → ChangelogData → Changelog). |
 | `Compat.lua` | Client check, `CreatePanelFrame`. |
 | `Core.lua` | DB defaults, event bus (`ns.RegisterEvent`), `ns.Print`, slash commands, the `/qic` check. |
 | `Items.lua` | `ns.FindItem`, `ns.Reject`, `ns.DescribeItems` (see above). |
 | `Click.lua` | The secure button, arming, camera turning (see above). |
-| `ChangelogData.lua` | **GENERATED** from `CHANGELOG.md` by `tools/make_changelog.py`. Never edit by hand. |
-| `Changelog.lua` | What's new window: one line per change, details (and picture) on click, everything since the player's last version merged after an update; "All versions" is one flat list, newest first; the same file in all of Miauwware's addons except `COMMAND`; after an update it opens once, or one chat line if `showWhatsNew` is off (default on). |
-| `README.md` | Short on purpose: what it is, how to start, links. Only changes for a big new feature. Not the place for details. |
-| `docs/GUIDE.md` | How every feature and command works **now**. Update it when behavior changes. Not shipped. |
-| `docs/CURSEFORGE.md` | The CurseForge page: name, summary, description, categories. Not shipped. |
-| `tools/test_addon.py` | Runs Items.lua and Click.lua in a simulated client (Lua 5.1, `pip install lupa`). Run it after every change. |
-| `tools/make_logo.py` | Logo generator (gold cat-eared quest mark, mouse with a lit right button, purple tile). Rerun after editing; never hand-edit outputs. |
-| `media/logo.tga` | 64x64 in-game icon. Shipped. `art/` (CurseForge avatar) and `tools/` are not shipped. |
+| `Cursor.lua` | The item's icon at the cursor (see above). |
+| `tools/test_addon.py` | Runs Items.lua, Click.lua and Cursor.lua in a simulated client (Lua 5.1, `pip install lupa`). Run it after every change. |
+
+Logo (`tools/make_logo.py`): gold cat-eared quest mark, mouse with a lit right button.
 
 ## Saved data
 
-`QuestItemClickDB` (account-wide): `enabled`, `showWhatsNew`, `changelogWindow`, `lastSeenVersion`. New settings: add to
-`ns.DEFAULTS` (Core.lua) and a slash command.
+`QuestItemClickDB` (account-wide): `enabled`, `cursorIcon`, `showWhatsNew`, `changelogWindow`, `lastSeenVersion`.
 
 ## Slash commands
 
-`/qic` or `/questitemclick` → check the mob under the cursor · `on` / `off` · `changelog` · `whatsnew` · `help`.
-
-## Releasing (CurseForge + GitHub)
-
-**Follow [RELEASING.md](RELEASING.md)**. Pushing a release tag publishes to all players: never tag or push a
-release, and never push to `main`, without the user's explicit go-ahead for that version. Beta tags (`vX.Y.Z-beta1`)
-go to testers only (RELEASING.md > Beta versions for testers) and need the same go-ahead.
-
-Changelog: `CHANGELOG.md` is the single source (CurseForge + in-game What's new via `ChangelogData.lua`),
-same subset and rules as BagPlanner. New work goes under `## Unreleased`. Always run
-`python tools/make_changelog.py` after editing it.
-
-**Make it look as nice as it can (user requirement, for every note and every release):** every note under New has a fitting icon
-in `tools/whats_new_icons.json`, not the same one as its neighbors (`make_changelog.py --check` fails without one). **Before a
-release or a beta**, go through all its notes: wherever a player would like to see it, the note gets a picture (the script lists the
-New notes without one). Bring the way the screenshots are made up to date first: what to show and how is written down in
-RELEASING.md > Update the changelog. Look at every picture before it goes out.
-
-Each note is one line in the window: `- **Name.** One short sentence.` Everything after that sentence, and nested
-bullets, show when the player opens the line; end them with `Where: ...`. Pictures are optional:
-`media/whats-new/<name-in-lower-case-with-dashes>.jpg`, 512x256 or 1024x512; icons for new features: `tools/whats_new_icons.json`.
-The script adds the picture links below the notes in `CHANGELOG.md` itself; never write them by hand, and never move or
-rename a released picture in `media/whats-new/` (CurseForge loads them from the main branch).
-
-## Conventions
-
-- Guard APIs that might not exist on this client. Language-server warnings on guarded fallbacks and on
-  Blizzard globals are expected.
-- Chat output via `ns.Print`. Only edit inside `QuestItemClick/` (the AddOns folder holds third-party addons).
-- Testing is manual in game (`/reload`) before a release (RELEASING.md step 3).
+`/qic` or `/questitemclick` → check the mob under the cursor · `on` / `off` · `icon` · `changelog` · `whatsnew` · `help`.

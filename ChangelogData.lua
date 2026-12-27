@@ -6,6 +6,15 @@ local _, ns = ...
 -- Newest first. Items: name (may be missing), line (its one sentence), more (details), icon, picture.
 function ns.GetChangelogData()
 	return {
+		{ version = "Unreleased", date = nil,
+			sections = {
+				{ title = "New", items = {
+					{ name = "See the item at your cursor", line = "Point at a quest mob and the quest item's icon shows next to the cursor.", icon = 132212, more = {
+						"It only shows when a right-click would use the item, so not in combat, on cooldown, or with Shift, Ctrl or Alt held.",
+						"Where: on by default, |cff8fd3ff/qic icon|r turns it off or on.",
+					} },
+				} },
+			} },
 		{ version = "v1.0.0", date = "2026-12-26",
 			text = { "|cffffd100First version.|r Right-click a quest mob to use your quest item on it, on WoW Forever." },
 			sections = {
