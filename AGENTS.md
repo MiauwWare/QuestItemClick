@@ -79,4 +79,4 @@ Logo (`tools/make_logo.py`): gold cat-eared quest mark, mouse with a lit right b
 
 ## Slash commands
 
-`/qic` or `/questitemclick` → check the mob under the cursor · `on` / `off` · `icon` · `changelog` · `whatsnew` · `help`.
+`/qic` or `/questitemclick` → check the mob under the cursor · `on` / `off` · `icon` · `changelog` · `whatsnew` · `kofi` · `help`.

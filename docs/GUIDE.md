@@ -55,4 +55,5 @@ Point at the mob and type `/qic`. It shows which item a right-click uses, or why
 | `/qic icon` | Show the item's icon at the cursor, on or off |
 | `/qic changelog` | What's new |
 | `/qic whatsnew` | Open What's new after an update, on or off |
+| `/qic kofi` | Buy me a coffee: shows the link to my Ko-fi page |
 | `/qic help` | Every command |

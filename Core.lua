@@ -63,6 +63,7 @@ local HELP = {
     "|cffffd100/qic icon|r: show the item's icon at the cursor, on or off",
     "|cffffd100/qic changelog|r: what's new",
     "|cffffd100/qic whatsnew|r: open What's new after an update, on or off",
+    "|cffffd100/qic kofi|r: buy me a coffee on Ko-fi",
     "Shift, Ctrl or Alt + right-click is always a normal right-click.",
 }
 
@@ -106,6 +107,8 @@ function ns.RunCommand(msg)
     elseif cmd == "whatsnew" then
         db.showWhatsNew = not db.showWhatsNew
         ns.Print("Open What's new after an update " .. OnOff(db.showWhatsNew) .. ".")
+    elseif cmd == "kofi" or cmd == "ko-fi" then
+        ns.ShowSupport()
     else
         for _, line in ipairs(HELP) do ns.Print(line) end
         ns.Print(("Client: %s (%d). %s"):format(ns.Compat.flavor, ns.Compat.interface, ns.CREDIT))

@@ -11,7 +11,7 @@ from pathlib import Path
 from lupa import lua51
 
 ROOT = Path(__file__).resolve().parent.parent
-FILES = ['Compat.lua', 'Core.lua', 'Items.lua', 'Click.lua', 'Cursor.lua', 'ChangelogData.lua', 'Changelog.lua']
+FILES = ['Compat.lua', 'Core.lua', 'Items.lua', 'Click.lua', 'Cursor.lua', 'ChangelogData.lua', 'Changelog.lua', 'Support.lua']
 SRC={f: (ROOT/f).read_text(encoding='utf8') for f in FILES}
 MOCK=r'''
 W={now=100,combat=false,x=0,y=0,rmb=false,look=false,mod=false,used={},normal=0,out={},frames={},bound=nil,
@@ -23,6 +23,7 @@ GetBuildInfo=function() return '','','',16001 end CopyTable=function() return {}
 C_AddOns={GetAddOnMetadata=function() return '@project-version@' end}
 Enum={TooltipDataLineType={QuestObjective=8,QuestTitle=17,QuestPlayer=18},ItemClass={Questitem=12}}
 NUM_BAG_SLOTS=4 SPELL_FAILED_BAD_TARGETS="Invalid target" SlashCmdList={} WorldFrame={}
+StaticPopupDialogs={} StaticPopup_Show=function(name) W.popup=StaticPopupDialogs[name] end
 UIParent={GetEffectiveScale=function() return .5 end} GetMouseFoci=function() return {W.focus or WorldFrame} end
 GetTime=function() return W.now end
 InCombatLockdown=function() return W.combat end
@@ -117,7 +118,8 @@ case('other error keeps working',Q+'qclick() fire("UI_ERROR_MESSAGE",1,"Out of r
 case('works again next click',Q+'qclick() qclick()','#W.used==2')
 case('turned off -> normal',Q+'SlashCmdList.QUESTITEMCLICK("off") qclick()',N)
 case('/qic explains',Q+'SlashCmdList.QUESTITEMCLICK("")','#W.out==4 and W.out[1]:find("right%-click uses Item50")~=nil')
-case('/qic help','SlashCmdList.QUESTITEMCLICK("help")','#W.out==7')
+case('/qic help','SlashCmdList.QUESTITEMCLICK("help")','#W.out==8 and not W.popup')
+case('/qic kofi shows the link','SlashCmdList.QUESTITEMCLICK("kofi")','W.popup~=nil and W.popup.hasEditBox and #W.out==0')
 case('whole changelog loads','data=NS.GetChangelogData()','#data>0')
 H=Q+'hover() a=icon() '
 case('icon on quest mob, at the cursor',Q+'W.x=100 W.y=50 hover() a=icon() p=W.iconFrame.point leave()','a=="icon50" and p[4]==218 and p[5]==86 and not icon()')
