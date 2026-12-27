@@ -1,19 +1,29 @@
-# QuestItemClick
+# <img src="https://raw.githubusercontent.com/MiauwWare/QuestItemClick/main/art/logo.png" alt="" width="48" align="absmiddle"> QuestItemClick
 
-Right-click a quest mob to use the matching quest item on it. No macros, no targeting, no item bar.
+**Right-click a quest mob to use your quest item on it.** The addon finds the right item in your bags by itself. No macros,
+no targeting, no item bar.
 
-For **WoW Forever**.
+For **WoW Forever**. Retail can do this without an addon.
+
+<a href="https://www.curseforge.com/projects/1906262"><img src="https://img.shields.io/badge/Download_from_CurseForge-F16436?style=flat&logo=curseforge&logoColor=white" alt="Download from CurseForge" width="300"></a>
 
 ## Getting started
 
-Install it and right-click a quest mob. That's all: the addon finds the right item by itself, and every other
-right-click works as always. It works out of combat; hold Shift, Ctrl or Alt to attack or talk instead.
+There is nothing to set up. Right-click the quest mob, and your quest item is used on it.
 
-## More
+Nothing happens? Point at the mob and type `/qic`: it says which item a right-click uses, or why it uses none.
 
-- [Guide](https://github.com/MiauwWare/QuestItemClick/blob/main/docs/GUIDE.md): how it picks the item, every command, and what to check when it doesn't work
+## Good to know
+
+- **Not in combat.** The game doesn't let addons change what a click does during a fight.
+- **To attack or talk instead**, hold Shift, Ctrl or Alt while you right-click.
+- **Every other right-click works as always**, and so does holding the button to turn the camera.
+
+## Help and updates
+
+- [Guide](https://github.com/MiauwWare/QuestItemClick/blob/main/docs/GUIDE.md): how it picks the item, what to check when it doesn't work, and every command
 - [What's new](https://github.com/MiauwWare/QuestItemClick/blob/main/CHANGELOG.md): the changes in every version
-- [Bugs and ideas](https://github.com/MiauwWare/QuestItemClick/issues): please let me know
+- [Report a bug or share an idea](https://github.com/MiauwWare/QuestItemClick/issues/new/choose): needs a free GitHub account
 
 <a href="https://ko-fi.com/miauwware"><img src="https://storage.ko-fi.com/cdn/kofi2.png?v=3" alt="Support me on Ko-fi" height="36"></a>
 

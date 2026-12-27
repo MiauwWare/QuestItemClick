@@ -33,4 +33,4 @@ How each picture in the What's new window was made, so that the next one is quic
 
 | Picture | How it was made |
 |---|---|
-| `see-the-item-at-your-cursor` | **Still to take**: point at a mob for which you have the quest item, out of combat. In view: the mob, and the item's icon next to the cursor |
+| `see-the-item-at-your-cursor` | **Still to take**: point at a mob for which you have the quest item, out of combat. In view: the mob, and the item's icon next to the cursor. It goes in `README.md` too, which leaves the icon out for now because v1.0.0 doesn't have it |
