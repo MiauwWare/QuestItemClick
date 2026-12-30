@@ -74,6 +74,10 @@ local function Check()
         ns.Print("Only works out of combat.")
         return
     end
+    if not ns.Compat.GetUnitGUID(unit) then
+        ns.Print("Normal right-click: the game hides this mob from addons here.")
+        return
+    end
     if not ns.db.enabled then ns.Print("The addon is " .. OnOff(false) .. ". Turn it on with /qic on.") end
 
     local item, why = ns.FindItem(unit)

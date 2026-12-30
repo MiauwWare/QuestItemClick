@@ -37,6 +37,8 @@ If the game answers "Invalid target", that mob gets normal right-clicks until yo
 Point at the mob and type `/qic`. It shows which item a right-click uses, or why it uses none. If that looks wrong, please
 [report it](https://github.com/MiauwWare/QuestItemClick/issues) with those lines.
 
+In some places the game hides mobs from addons. There every right-click is a normal one, and `/qic` says so.
+
 ## Commands
 
 | Command | What it does |

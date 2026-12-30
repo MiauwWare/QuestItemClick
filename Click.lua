@@ -58,7 +58,7 @@ local function Arm()
         return
     end
     if not UnitExists("mouseover") or UnitIsPlayer("mouseover") then return end
-    local guid = UnitGUID("mouseover")
+    local guid = ns.Compat.GetUnitGUID("mouseover")
     if not guid or (CanLootUnit and CanLootUnit(guid)) then return end
 
     local item = ns.FindItem("mouseover")
@@ -78,7 +78,7 @@ button:SetScript("PreClick", function(self, _, down)
     if down then
         pressed = true
     elseif not InCombatLockdown() and self:GetAttribute("type") then
-        if UnitGUID("mouseover") ~= armedGUID then
+        if ns.Compat.GetUnitGUID("mouseover") ~= armedGUID then
             self:SetAttribute("type", nil) -- the mob walked out from under the cursor
         else
             errors:RegisterEvent("UI_ERROR_MESSAGE")
