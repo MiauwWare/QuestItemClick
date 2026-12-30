@@ -1,7 +1,7 @@
 -- QuestItemClick: Click
 -- Right-click a quest mob to use the matching quest item on it.
 --
--- Nothing runs until the right mouse button goes down. If the unit under the cursor has a matching quest item, that
+-- Nothing here runs until the right mouse button goes down. If the unit under the cursor has a matching quest item, that
 -- one click is sent to a secure button that uses the item on "mouseover". The binding is set inside GLOBAL_MOUSE_DOWN,
 -- which is early enough for the same click, and is removed when the button is released. The game only allows this out
 -- of combat. See AGENTS.md for the rules this file must keep.
@@ -52,19 +52,27 @@ local function Finish()
     Disarm()
 end
 
-local function Arm()
-    if not ns.db.enabled or armedGUID or InCombatLockdown() or IsModifierKeyDown() or IsMouseButtonDown("LeftButton") or IsMouselooking()
-        or SpellIsTargeting() or GetCursorInfo() then
-        return
-    end
-    if not UnitExists("mouseover") or UnitIsPlayer("mouseover") then return end
-    local guid = ns.Compat.GetUnitGUID("mouseover")
-    if not guid or (CanLootUnit and CanLootUnit(guid)) then return end
+-- True when a right-click is the game's own now, whatever is under the cursor.
+function ns.KeepsNormalClick()
+    return not ns.db.enabled or InCombatLockdown() or IsModifierKeyDown() or IsMouseButtonDown("LeftButton")
+        or IsMouselooking() or SpellIsTargeting() or GetCursorInfo() ~= nil
+end
 
-    local item = ns.FindItem("mouseover")
+-- The item a right-click uses on what is under the cursor, or nil and whether that is only because of a cooldown.
+function ns.FindMouseoverItem()
+    if not UnitExists("mouseover") or UnitIsPlayer("mouseover") then return nil end
+    local guid = ns.Compat.GetUnitGUID("mouseover")
+    if not guid or (CanLootUnit and CanLootUnit(guid)) then return nil end
+    local item, _, waiting = ns.FindItem("mouseover")
+    return item, waiting
+end
+
+local function Arm()
+    if armedGUID or ns.KeepsNormalClick() then return end
+    local item = ns.FindMouseoverItem()
     if not item then return end
 
-    armedGUID, armedKey = guid, ns.GetRejectKey("mouseover", item)
+    armedGUID, armedKey = ns.Compat.GetUnitGUID("mouseover"), ns.GetRejectKey("mouseover", item)
     pressed, turning, releasedAt = false, false, nil
     pressTime = GetTime()
     pressX, pressY = GetCursorPosition()

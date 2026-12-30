@@ -58,7 +58,7 @@ body:
     id: version
     attributes:
       label: QuestItemClick version
-      description: Shown in the CurseForge app, or in game via `/qic changelog` (bottom left, "Installed").
+      description: Shown in the CurseForge app, or in game via `/qic changelog` ("All versions" at the top right, then "Installed").
       placeholder: "v1.0.0"
     validations:
       required: true
