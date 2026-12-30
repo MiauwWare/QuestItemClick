@@ -15,6 +15,14 @@ function ns.GetChangelogData()
 					} },
 				} },
 			} },
+		{ version = "v1.0.1", date = "2026-12-30",
+			sections = {
+				{ title = "Fixed", items = {
+					{ name = "No more errors on right-click", line = "Where the game hides mobs from addons, you now get a normal right-click.", more = {
+						"The quest item isn't used there. |cff8fd3ff/qic|r tells you when that is the case.",
+					} },
+				} },
+			} },
 		{ version = "v1.0.0", date = "2026-12-26",
 			text = { "|cffffd100First version.|r Right-click a quest mob to use your quest item on it, on WoW Forever." },
 			sections = {

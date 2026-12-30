@@ -38,6 +38,9 @@ item, which tells. The addon itself works in game (user, 2026-12-26); whether th
    false (too far) still counts, so the click says "Out of range" and doesn't start a fight.
 3. Else, if such a quest has no known item: the only quest item in the bags that fits. Two or more: do nothing.
 - "Invalid target" (`SPELL_FAILED_BAD_TARGETS`) right after a use: that item on that npc is not tried again until `/reload`.
+- **The mob's GUID can be a secret value**, also out of combat (v1.0.0 threw an error in `CanLootUnit` on every such
+  right-click; reported by the user 2026-12-30, where exactly is not known). `Compat.GetUnitGUID` returns nil then, and the
+  click stays the game's own. Never call `UnitGUID` directly.
 - Equippable items are never used (it would equip them).
 
 ## How the click works (`Click.lua`, read before touching)
@@ -64,7 +67,7 @@ item, which tells. The addon itself works in game (user, 2026-12-26); whether th
 | File | Responsibility |
 |---|---|
 | `QuestItemClick.toc` | Metadata, SavedVariables, client, load order (Compat → Core → Items → Click → Cursor → ChangelogData → Changelog). |
-| `Compat.lua` | Client check, `CreatePanelFrame`. |
+| `Compat.lua` | Client check, `GetUnitGUID` (nil when secret), `CreatePanelFrame`. |
 | `Core.lua` | DB defaults, event bus (`ns.RegisterEvent`), `ns.Print`, slash commands, the `/qic` check. |
 | `Items.lua` | `ns.FindItem`, `ns.Reject`, `ns.DescribeItems` (see above). |
 | `Click.lua` | The secure button, arming, camera turning (see above). |

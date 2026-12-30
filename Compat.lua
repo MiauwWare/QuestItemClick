@@ -15,6 +15,18 @@ Compat.isForever = interface >= 16000 and interface < 20000
 Compat.flavor = Compat.isForever and "Forever" or "not supported"
 
 ---------------------------------------------------------------------------
+-- Units
+---------------------------------------------------------------------------
+
+-- The unit's GUID, or nil if there is none or the game hides it from addons at the moment (a "secret value": comparing
+-- it, splitting it or passing it on is an error). Use this, never UnitGUID itself.
+function Compat.GetUnitGUID(unit)
+    local guid = UnitGUID(unit)
+    if issecretvalue and issecretvalue(guid) then return nil end
+    return guid
+end
+
+---------------------------------------------------------------------------
 -- Frames
 ---------------------------------------------------------------------------
 

@@ -61,8 +61,8 @@ end
 -- The item a right-click uses on what is under the cursor, or nil and whether that is only because of a cooldown.
 function ns.FindMouseoverItem()
     if not UnitExists("mouseover") or UnitIsPlayer("mouseover") then return nil end
-    local guid = UnitGUID("mouseover")
-    if not guid or (issecretvalue and issecretvalue(guid)) or (CanLootUnit and CanLootUnit(guid)) then return nil end
+    local guid = ns.Compat.GetUnitGUID("mouseover")
+    if not guid or (CanLootUnit and CanLootUnit(guid)) then return nil end
     local item, _, waiting = ns.FindItem("mouseover")
     return item, waiting
 end
@@ -72,7 +72,7 @@ local function Arm()
     local item = ns.FindMouseoverItem()
     if not item then return end
 
-    armedGUID, armedKey = UnitGUID("mouseover"), ns.GetRejectKey("mouseover", item)
+    armedGUID, armedKey = ns.Compat.GetUnitGUID("mouseover"), ns.GetRejectKey("mouseover", item)
     pressed, turning, releasedAt = false, false, nil
     pressTime = GetTime()
     pressX, pressY = GetCursorPosition()
@@ -86,7 +86,7 @@ button:SetScript("PreClick", function(self, _, down)
     if down then
         pressed = true
     elseif not InCombatLockdown() and self:GetAttribute("type") then
-        if UnitGUID("mouseover") ~= armedGUID then
+        if ns.Compat.GetUnitGUID("mouseover") ~= armedGUID then
             self:SetAttribute("type", nil) -- the mob walked out from under the cursor
         else
             errors:RegisterEvent("UI_ERROR_MESSAGE")

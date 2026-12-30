@@ -73,7 +73,7 @@ local function GetUnitQuests(unit)
 end
 
 local function GetNpcID(unit)
-    local guid = UnitGUID(unit)
+    local guid = ns.Compat.GetUnitGUID(unit)
     return guid and select(6, strsplit("-", guid)) or "?"
 end
 

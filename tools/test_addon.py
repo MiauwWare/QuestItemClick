@@ -15,7 +15,7 @@ FILES = ['Compat.lua', 'Core.lua', 'Items.lua', 'Click.lua', 'Cursor.lua', 'Chan
 SRC={f: (ROOT/f).read_text(encoding='utf8') for f in FILES}
 MOCK=r'''
 W={now=100,combat=false,x=0,y=0,rmb=false,look=false,mod=false,used={},normal=0,out={},frames={},bound=nil,
- bags={},quests={},unit=nil,api={},range={},cd={},loot=false}
+ bags={},quests={},unit=nil,api={},range={},cd={},loot=false,secret=false}
 local W=W
 strsplit=function(sep,s) local t={} for p in (s..sep):gmatch("(.-)"..sep) do t[#t+1]=p end return unpack(t) end
 DEFAULT_CHAT_FRAME={AddMessage=function(_,s) W.out[#W.out+1]=s end}
@@ -35,9 +35,11 @@ SpellIsTargeting=function() return false end GetCursorInfo=function() end
 GetCursorPosition=function() return W.x,W.y end
 UnitExists=function(u) return u=="mouseover" and W.unit~=nil and not W.look end
 UnitIsPlayer=function() return W.unit and W.unit.player or false end
-UnitGUID=function(u) if UnitExists(u) then return "Creature-0-1-2-3-"..W.unit.npc.."-"..(W.unit.spawn or "A") end end
+SECRET=setmetatable({},{__concat=function() error("SECRET VALUE USED") end})
+issecretvalue=function(v) return v==SECRET end
+UnitGUID=function(u) if UnitExists(u) then if W.secret then return SECRET end return "Creature-0-1-2-3-"..W.unit.npc.."-"..(W.unit.spawn or "A") end end
 UnitName=function(u) return u=="player" and "Me" or W.unit and "Mob" end
-CanLootUnit=function() return W.loot end
+CanLootUnit=function(g) if g==SECRET then error("SECRET VALUE USED") end return W.loot end
 C_CVar={GetCVar=function() return "1" end}
 C_QuestLog={GetNumQuestLogEntries=function() return #W.quests end,GetInfo=function(i) return {questID=W.quests[i].id,isHeader=false} end,
  IsComplete=function(id) for _,q in ipairs(W.quests) do if q.id==id then return q.done end end end}
@@ -103,6 +105,10 @@ case('unknown item, one fits','W.bags={50} W.quests={{id=1}} W.unit={npc="9",lin
 case('unknown item, two fit -> normal','W.bags={49,50} W.quests={{id=1}} W.unit={npc="9",lines=lines(1)} W.range={[49]=true,[50]=true} qclick()',N)
 case('player -> normal',Q+'W.unit.player=true qclick()',N)
 case('lootable corpse -> normal',Q+'W.loot=true qclick()',N)
+case('hidden GUID -> normal, no error',Q+'W.secret=true qclick()',N)
+case('hidden GUID: no icon',Q+'W.secret=true hover()','not icon() and not W.busy()')
+case('GUID hidden before release',Q+'press() W.secret=true release()','#W.used==0')
+case('/qic with a hidden GUID',Q+'W.secret=true SlashCmdList.QUESTITEMCLICK("")','#W.out==1 and W.out[1]:find("hides this mob")~=nil')
 case('cooldown -> normal',Q+'W.cd[50]=99 qclick()',N)
 case('modifier -> normal',Q+'W.mod=true qclick()',N)
 case('empty ground -> normal','qclick()',N)
@@ -143,10 +149,11 @@ real = fails
 def broken(name, file, old, new, setup, check):
     assert old in SRC[file], old
     return case(name, setup, check, {**SRC, file: SRC[file].replace(old, new)})
-passed = [broken('guid check removed', 'Click.lua', 'UnitGUID("mouseover") ~= armedGUID', 'false', Q+'press() W.unit.spawn="B" release()', '#W.used==0'),
+passed = [broken('guid check removed', 'Click.lua', 'ns.Compat.GetUnitGUID("mouseover") ~= armedGUID', 'false', Q+'press() W.unit.spawn="B" release()', '#W.used==0'),
           broken('combat check removed', 'Click.lua', 'not ns.db.enabled or InCombatLockdown() or', 'not ns.db.enabled or', Q+'W.combat=true qclick()', N),
           broken('unit frame check removed', 'Cursor.lua', 'or not IsOverWorld()', '', Q+'W.focus={} hover() a=icon() leave()', 'not a'),
           broken('leaving the mob not noticed', 'Cursor.lua', 'if now - goneAt > GONE_GRACE then Stop() end', '', H+'leave()', 'a')]
+passed.append(broken('hidden GUID check removed', 'Compat.lua', 'if issecretvalue and', 'if false and', Q+'W.secret=true qclick()', N))
 ok = not real and not any(passed)
 print('RESULT', 'all as expected' if ok else 'PROBLEMS')
 sys.exit(0 if ok else 1)
